@@ -10,8 +10,12 @@ import gov.cms.madie.dto.SourceDataCriteria;
 import gov.cms.madie.models.cqm.CqmMeasure;
 import gov.cms.madie.models.dto.TranslatedLibrary;
 import gov.cms.madie.models.measure.QdmMeasure;
+import gov.cms.madie.models.measure.TestCase;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 
@@ -53,7 +57,7 @@ public class QrdaService {
       dto =
           QrdaDTO.builder()
               .measure(objectMapper.writeValueAsString(cqmMeasure))
-              .testCases(measure.getTestCases())
+              .testCases(supplementDiagnosisQrdaFields(measure.getTestCases()))
               .sourceDataCriteria(dataCriteria)
               .options(buildOptions(measure))
               .groupDTOs(request.getGroupDTOs())
@@ -68,6 +72,49 @@ public class QrdaService {
       throw new QrdaServiceException("No individual reports found for QRDA generation");
     }
     return response;
+  }
+
+  private List<TestCase> supplementDiagnosisQrdaFields(List<TestCase> testCases) {
+    if (CollectionUtils.isEmpty(testCases)) {
+      return testCases;
+    }
+    return testCases.stream().map(this::supplementDiagnosisQrdaFields).toList();
+  }
+
+  private TestCase supplementDiagnosisQrdaFields(TestCase testCase) {
+    if (StringUtils.isBlank(testCase.getJson())) {
+      return testCase;
+    }
+    JSONObject patient = new JSONObject(testCase.getJson());
+    boolean updated = supplementDiagnosisQrdaFields(patient);
+    JSONObject qdmPatient = patient.optJSONObject("qdmPatient");
+    if (qdmPatient != null) {
+      updated |= supplementDiagnosisQrdaFields(qdmPatient);
+    }
+    return updated ? testCase.toBuilder().json(patient.toString()).build() : testCase;
+  }
+
+  private boolean supplementDiagnosisQrdaFields(JSONObject patient) {
+    JSONArray dataElements = patient.optJSONArray("dataElements");
+    if (dataElements == null) {
+      return false;
+    }
+    boolean updated = false;
+    for (int index = 0; index < dataElements.length(); index++) {
+      JSONObject dataElement = dataElements.optJSONObject(index);
+      if (dataElement == null || !"QDM::Diagnosis".equals(dataElement.optString("_type"))) {
+        continue;
+      }
+      if (!dataElement.has("effectiveTime")) {
+        dataElement.put("effectiveTime", JSONObject.NULL);
+        updated = true;
+      }
+      if (!dataElement.has("status")) {
+        dataElement.put("status", JSONObject.NULL);
+        updated = true;
+      }
+    }
+    return updated;
   }
 
   private Map<String, Object> buildOptions(QdmMeasure measure) {
