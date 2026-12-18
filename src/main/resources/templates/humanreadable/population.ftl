@@ -14,7 +14,7 @@
                                         <pre class="cql-definition-body">${population.logic}</pre>
                                     </div>
                                 </li>
-                            </ul>&nbsp;
+                            </ul>
                         </div>
                     </li>
                     <#else>
@@ -26,7 +26,7 @@
                                         <pre class="cql-definition-body cql-class">None</pre>
                                     </div>
                                 </li>
-                            </ul>&nbsp;
+                            </ul>
                         </div>
                     </li>
                     </#if>
