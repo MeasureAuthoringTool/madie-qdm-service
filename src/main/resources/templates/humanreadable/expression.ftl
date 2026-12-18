@@ -12,7 +12,7 @@
                                 <pre class="cql-definition-body">${expression.logic}</pre>
                             </div>
                         </li>
-                    </ul>&nbsp;
+                    </ul>
                 </div>
             </li>
         </ul>

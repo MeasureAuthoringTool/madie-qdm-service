@@ -19,7 +19,7 @@
                                                 <pre class="cql-definition-body">${population.logic}</pre>
                                             </div>
                                         </li>
-                                    </ul>&nbsp;
+                                    </ul>
                                 </div>
                             </li>
                         </ul>
