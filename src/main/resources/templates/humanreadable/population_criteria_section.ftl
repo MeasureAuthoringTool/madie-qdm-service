@@ -23,7 +23,7 @@
                                                         <pre class="cql-definition-body">${pc.scoreUnit}</pre>
                                                     </div>
                                                 </li>
-                                            </ul>&nbsp;
+                                            </ul>
                                         </div>
                                     </li>
                                 </ul>
